@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code — Шпаргалка</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: Inter, -apple-system, system-ui, 'Segoe UI', sans-serif;
+    color: #1f2937;
+    background: #fff;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  header {
+    text-align: center;
+    padding: 12px 16px 6px;
+  }
+  header h1 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .header-controls {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .header-controls button {
+    padding: 3px 10px;
+    border-radius: 4px;
+    border: 1px solid #d1d5db;
+    font-size: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-active { background: #111827; color: #f9fafb; border-color: #111827; }
+  .btn-inactive { background: #fff; color: #374151; }
+  .header-meta {
+    font-size: 9px;
+    color: #6b7280;
+  }
+
+  .changelog-link {
+    display: inline-block;
+    margin: 6px auto;
+    font-size: 10px;
+    color: #2563eb;
+    text-decoration: none;
+  }
+
+  .recent-changes {
+    max-width: 700px;
+    margin: 0 auto 8px;
+    padding: 0 16px;
+  }
+  .recent-changes ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    justify-content: center;
+    font-size: 9.5px;
+    color: #4b5563;
+  }
+  .recent-changes code {
+    background: #f3f4f6;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 0 10px 10px;
+  }
+
+  .section {
+    border-radius: 6px;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+  .subsection {
+    font-size: 10px;
+    font-weight: 700;
+    color: #374151;
+    margin: 5px 0 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 1.5px 0;
+    gap: 4px;
+  }
+  .row .key {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    background: rgba(0,0,0,0.06);
+    padding: 1px 4px;
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .row .desc {
+    font-size: 9.5px;
+    color: #4b5563;
+    text-align: right;
+    flex-shrink: 1;
+  }
+  .badge-new {
+    display: inline-block;
+    background: #dc2626;
+    color: #fff;
+    font-size: 7px;
+    font-weight: 700;
+    padding: 0 3px;
+    border-radius: 2px;
+    margin-left: 3px;
+    vertical-align: middle;
+    text-transform: uppercase;
+  }
+
+  .s-keyboard { background: #eff6ff; }
+  .s-mcp { background: #ecfeff; }
+  .s-slash { background: #f5f3ff; }
+  .s-memory { background: #fffbeb; }
+  .s-workflows { background: #fef2f2; }
+  .s-config { background: #fff7ed; }
+  .s-skills { background: #ecfdf5; }
+  .s-cli { background: #f9fafb; }
+
+  .s-slash { grid-row: span 2; }
+  .s-workflows { grid-row: span 2; }
+
+  footer {
+    background: #1f2937;
+    color: #f9fafb;
+    padding: 8px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+    font-size: 9px;
+  }
+  footer .footer-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  footer .footer-label {
+    font-weight: 600;
+    color: #d1d5db;
+  }
+  footer code {
+    background: rgba(255,255,255,0.1);
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-size: 8.5px;
+  }
+
+  /* Hide platform-specific elements */
+  .win-only { display: none; }
+  .mac-only { display: inline; }
+  body.os-win .win-only { display: inline; }
+  body.os-win .mac-only { display: none; }
+
+  @media print {
+    body { font-size: 9px; }
+    main { gap: 4px; }
+    .section { padding: 5px; }
+    footer { font-size: 7px; padding: 4px 8px; }
+  }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: repeat(2, 1fr); }
+    .s-slash, .s-workflows { grid-row: span 1; }
+  }
+  @media (max-width: 500px) {
+    main { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Claude Code — Шпаргалка</h1>
+  <div class="header-controls">
+    <button id="btn-mac" class="btn-active" onclick="setOS('mac')">Горячие клавиши Mac</button>
+    <button id="btn-win" class="btn-inactive" onclick="setOS('win')">Горячие клавиши Windows</button>
+  </div>
+  <div class="header-meta">Claude Code v2.1.81 &middot; Обновлено: 24 марта 2026</div>
+</header>
+
+<div style="text-align:center">
+  <a class="changelog-link" href="https://code.claude.com/docs/en/changelog">📋 Последние изменения</a>
+</div>
+
+<div class="recent-changes">
+  <ul>
+    <li><code>--bare</code> — минимальный headless-режим (без хуков/LSP/плагинов)</li>
+    <li><code>--channels</code> — ретрансляция разрешений и MCP push-сообщения (превью)</li>
+    <li><code>effort</code> — frontmatter для скиллов и слэш-команд</li>
+    <li><code>/fork</code> переименован в <code>/branch</code> (алиас сохранён)</li>
+    <li><code>SendMessage</code> — авто-возобновление остановленных агентов</li>
+  </ul>
+</div>
+
+<main>
+
+  <!-- ⌨️ Горячие клавиши -->
+  <section class="section s-keyboard">
+    <div class="section-title">⌨️ Горячие клавиши</div>
+
+    <div class="subsection">Основное управление</div>
+    <div class="row"><span class="key"><span class="mac-only">⌃C</span><span class="win-only">Ctrl+C</span></span><span class="desc">Отменить ввод/генерацию</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌃D</span><span class="win-only">Ctrl+D</span></span><span class="desc">Выйти из сессии</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌃L</span><span class="win-only">Ctrl+L</span></span><span class="desc">Очистить экран</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌃O</span><span class="win-only">Ctrl+O</span></span><span class="desc">Подробный вывод вкл/выкл</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌃R</span><span class="win-only">Ctrl+R</span></span><span class="desc">Обратный поиск по истории</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌃G</span><span class="win-only">Ctrl+G</span></span><span class="desc">Открыть промпт в редакторе</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌃B</span><span class="win-only">Ctrl+B</span></span><span class="desc">Задача в фоновом режиме</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌃T</span><span class="win-only">Ctrl+T</span></span><span class="desc">Список задач вкл/выкл</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌘V</span><span class="win-only">Ctrl+V</span></span><span class="desc">Вставить изображение</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌃F ×2</span><span class="win-only">Ctrl+F ×2</span></span><span class="desc">Завершить фоновых агентов</span></div>
+    <div class="row"><span class="key">Esc Esc</span><span class="desc">Откатить / отменить</span></div>
+
+    <div class="subsection">Переключение режимов</div>
+    <div class="row"><span class="key">⇧Tab</span><span class="desc">Цикл режимов разрешений</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌥P</span><span class="win-only">Alt+P</span></span><span class="desc">Сменить модель</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌥T</span><span class="win-only">Alt+T</span></span><span class="desc">Мышление вкл/выкл</span></div>
+
+    <div class="subsection">Ввод</div>
+    <div class="row"><span class="key"><span class="mac-only">⌥Enter</span><span class="win-only">\+Enter</span></span><span class="desc">Новая строка (быстро)</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌃J</span><span class="win-only">Ctrl+J</span></span><span class="desc">Новая строка (упр. посл.)</span></div>
+
+    <div class="subsection">Префиксы</div>
+    <div class="row"><span class="key">/</span><span class="desc">Слэш-команда</span></div>
+    <div class="row"><span class="key">!</span><span class="desc">Прямая bash-команда</span></div>
+    <div class="row"><span class="key">@</span><span class="desc">Упоминание файла + автодополнение</span></div>
+
+    <div class="subsection">Выбор сессии</div>
+    <div class="row"><span class="key">↑↓</span><span class="desc">Навигация</span></div>
+    <div class="row"><span class="key">←→</span><span class="desc">Развернуть/свернуть</span></div>
+    <div class="row"><span class="key">P</span><span class="desc">Предпросмотр</span></div>
+    <div class="row"><span class="key">R</span><span class="desc">Переименовать / Поиск</span></div>
+    <div class="row"><span class="key">A</span><span class="desc">Все проекты</span></div>
+    <div class="row"><span class="key">B</span><span class="desc">Текущая ветка</span></div>
+  </section>
+
+  <!-- 🔌 MCP серверы -->
+  <section class="section s-mcp">
+    <div class="section-title">🔌 MCP серверы</div>
+
+    <div class="subsection">Добавление серверов</div>
+    <div class="row"><span class="key">--transport http</span><span class="desc">Удалённый HTTP (рекомендуется)</span></div>
+    <div class="row"><span class="key">--transport stdio</span><span class="desc">Локальный процесс</span></div>
+    <div class="row"><span class="key">--transport sse</span><span class="desc">Удалённый SSE</span></div>
+
+    <div class="subsection">Области видимости</div>
+    <div class="row"><span class="key">Локальная</span><span class="desc">.claude.json (для проекта)</span></div>
+    <div class="row"><span class="key">Проект</span><span class="desc">.mcp.json (общий/VCS)</span></div>
+    <div class="row"><span class="key">Пользователь</span><span class="desc">~/.claude.json (глобальный)</span></div>
+
+    <div class="subsection">Управление</div>
+    <div class="row"><span class="key">/mcp</span><span class="desc">Интерактивный интерфейс</span></div>
+    <div class="row"><span class="key">claude mcp list</span><span class="desc">Список всех серверов</span></div>
+    <div class="row"><span class="key">claude mcp serve</span><span class="desc">CC как MCP-сервер</span></div>
+
+    <div class="subsection">Элиситация</div>
+    <div class="row"><span class="key">Серверы запрашивают ввод</span><span class="desc">в процессе задачи <span class="badge-new">NEW</span></span></div>
+  </section>
+
+  <!-- ⚡ Слэш-команды -->
+  <section class="section s-slash">
+    <div class="section-title">⚡ Слэш-команды</div>
+
+    <div class="subsection">Сессия</div>
+    <div class="row"><span class="key">/clear</span><span class="desc">Очистить разговор</span></div>
+    <div class="row"><span class="key">/compact [фокус]</span><span class="desc">Сжать контекст</span></div>
+    <div class="row"><span class="key">/resume</span><span class="desc">Возобновить/переключить сессию</span></div>
+    <div class="row"><span class="key">/rename [имя]</span><span class="desc">Назвать текущую сессию</span></div>
+    <div class="row"><span class="key">/branch [имя]</span><span class="desc">Ветвь разговора (алиас /fork)</span></div>
+    <div class="row"><span class="key">/cost</span><span class="desc">Статистика токенов</span></div>
+    <div class="row"><span class="key">/context</span><span class="desc">Визуализация контекста (сетка)</span></div>
+    <div class="row"><span class="key">/diff</span><span class="desc">Интерактивный просмотр diff</span></div>
+    <div class="row"><span class="key">/copy</span><span class="desc">Скопировать последний ответ</span></div>
+    <div class="row"><span class="key">/export</span><span class="desc">Экспорт разговора</span></div>
+
+    <div class="subsection">Настройки</div>
+    <div class="row"><span class="key">/config</span><span class="desc">Открыть настройки</span></div>
+    <div class="row"><span class="key">/model [модель]</span><span class="desc">Сменить модель (←→ усилие)</span></div>
+    <div class="row"><span class="key">/fast [on|off]</span><span class="desc">Быстрый режим вкл/выкл</span></div>
+    <div class="row"><span class="key">/vim</span><span class="desc">Режим vim вкл/выкл</span></div>
+    <div class="row"><span class="key">/theme</span><span class="desc">Сменить цветовую тему</span></div>
+    <div class="row"><span class="key">/permissions</span><span class="desc">Просмотр/обновление разрешений</span></div>
+    <div class="row"><span class="key">/effort [уровень]</span><span class="desc">Усилие (low/med/high) <span class="badge-new">NEW</span></span></div>
+    <div class="row"><span class="key">/color [цвет]</span><span class="desc">Цвет строки промпта</span></div>
+    <div class="row"><span class="key">/keybindings</span><span class="desc">Настроить горячие клавиши</span></div>
+    <div class="row"><span class="key">/terminal-setup</span><span class="desc">Настроить клавиши терминала</span></div>
+
+    <div class="subsection">Инструменты</div>
+    <div class="row"><span class="key">/init</span><span class="desc">Создать CLAUDE.md</span></div>
+    <div class="row"><span class="key">/memory</span><span class="desc">Редактировать CLAUDE.md</span></div>
+    <div class="row"><span class="key">/mcp</span><span class="desc">Управление MCP серверами</span></div>
+    <div class="row"><span class="key">/hooks</span><span class="desc">Управление хуками</span></div>
+    <div class="row"><span class="key">/skills</span><span class="desc">Список доступных скиллов</span></div>
+    <div class="row"><span class="key">/agents</span><span class="desc">Управление агентами</span></div>
+    <div class="row"><span class="key">/chrome</span><span class="desc">Интеграция с Chrome</span></div>
+    <div class="row"><span class="key">/reload-plugins</span><span class="desc">Горячая перезагрузка плагинов</span></div>
+    <div class="row"><span class="key">/add-dir &lt;путь&gt;</span><span class="desc">Добавить рабочую директорию</span></div>
+
+    <div class="subsection">Специальные</div>
+    <div class="row"><span class="key">/btw &lt;вопрос&gt;</span><span class="desc">Побочный вопрос (без контекста)</span></div>
+    <div class="row"><span class="key">/plan [опис.]</span><span class="desc">Режим планирования (+ автостарт)</span></div>
+    <div class="row"><span class="key">/loop [интервал]</span><span class="desc">Запланировать повторяющуюся задачу</span></div>
+    <div class="row"><span class="key">/voice</span><span class="desc">Голосовой ввод (20 языков)</span></div>
+    <div class="row"><span class="key">/doctor</span><span class="desc">Диагностика установки</span></div>
+    <div class="row"><span class="key">/rc</span><span class="desc">Включить удалённое управление</span></div>
+    <div class="row"><span class="key">/pr-comments [PR]</span><span class="desc">Комментарии GitHub PR</span></div>
+    <div class="row"><span class="key">/stats</span><span class="desc">Статистика использования</span></div>
+    <div class="row"><span class="key">/insights</span><span class="desc">Анализ сессий (отчёт)</span></div>
+    <div class="row"><span class="key">/desktop</span><span class="desc">Продолжить в Desktop-приложении</span></div>
+    <div class="row"><span class="key">/remote-control</span><span class="desc">Мост к claude.ai/code <span class="badge-new">NEW</span></span></div>
+    <div class="row"><span class="key">/usage</span><span class="desc">Лимиты плана и статус</span></div>
+    <div class="row"><span class="key">/schedule</span><span class="desc">Облачные задачи по расписанию</span></div>
+    <div class="row"><span class="key">/security-review</span><span class="desc">Анализ безопасности изменений</span></div>
+    <div class="row"><span class="key">/help</span><span class="desc">Справка + команды</span></div>
+    <div class="row"><span class="key">/feedback</span><span class="desc">Отправить отзыв (алиас: /bug)</span></div>
+    <div class="row"><span class="key">/release-notes</span><span class="desc">Полный список изменений</span></div>
+    <div class="row"><span class="key">/stickers</span><span class="desc">Заказать стикеры! 🎉</span></div>
+  </section>
+
+  <!-- 📁 Память и файлы -->
+  <section class="section s-memory">
+    <div class="section-title">📁 Память и файлы</div>
+
+    <div class="subsection">Расположение CLAUDE.md</div>
+    <div class="row"><span class="key">./CLAUDE.md</span><span class="desc">Проект (общий для команды)</span></div>
+    <div class="row"><span class="key">~/.claude/CLAUDE.md</span><span class="desc">Личный (для всех проектов)</span></div>
+    <div class="row"><span class="key">/etc/claude-code/</span><span class="desc">Управляемый (для организации)</span></div>
+
+    <div class="subsection">Правила и импорт</div>
+    <div class="row"><span class="key">.claude/rules/*.md</span><span class="desc">Правила проекта</span></div>
+    <div class="row"><span class="key">~/.claude/rules/*.md</span><span class="desc">Пользовательские правила</span></div>
+    <div class="row"><span class="key">paths: frontmatter</span><span class="desc">Правила для конкретных путей</span></div>
+    <div class="row"><span class="key">@path/to/file</span><span class="desc">Импорт в CLAUDE.md</span></div>
+
+    <div class="subsection">Автоматическая память</div>
+    <div class="row"><span class="key">~/.claude/projects/&lt;proj&gt;/memory/</span><span class="desc">MEMORY.md + файлы по темам, автозагрузка</span></div>
+  </section>
+
+  <!-- 🧠 Рабочие процессы и советы -->
+  <section class="section s-workflows">
+    <div class="section-title">🧠 Рабочие процессы и советы</div>
+
+    <div class="subsection">Режим планирования</div>
+    <div class="row"><span class="key">⇧Tab</span><span class="desc">Обычный → Авто-принятие → План</span></div>
+    <div class="row"><span class="key">--permission-mode plan</span><span class="desc">Запуск в режиме плана</span></div>
+
+    <div class="subsection">Мышление и усилие</div>
+    <div class="row"><span class="key"><span class="mac-only">⌥T</span><span class="win-only">Alt+T</span></span><span class="desc">Мышление вкл/выкл</span></div>
+    <div class="row"><span class="key">"ultrathink"</span><span class="desc">Макс. усилие для хода</span></div>
+    <div class="row"><span class="key"><span class="mac-only">⌃O</span><span class="win-only">Ctrl+O</span></span><span class="desc">Просмотр мышления (подробно)</span></div>
+    <div class="row"><span class="key">/effort</span><span class="desc">○ low · ◐ med · ● high <span class="badge-new">NEW</span></span></div>
+
+    <div class="subsection">Git Worktrees</div>
+    <div class="row"><span class="key">--worktree имя</span><span class="desc">Изолированная ветка для фичи</span></div>
+    <div class="row"><span class="key">isolation: worktree</span><span class="desc">Агент в своём worktree</span></div>
+    <div class="row"><span class="key">sparsePaths</span><span class="desc">Checkout только нужных папок <span class="badge-new">NEW</span></span></div>
+    <div class="row"><span class="key">/batch</span><span class="desc">Авто-создание worktrees</span></div>
+
+    <div class="subsection">Голосовой режим</div>
+    <div class="row"><span class="key">/voice</span><span class="desc">Включить push-to-talk</span></div>
+    <div class="row"><span class="key">Space (удерж.)</span><span class="desc">Запись, отпустить = отправить</span></div>
+    <div class="row"><span class="key">20 языков</span><span class="desc">EN, ES, FR, DE, CZ, PL…</span></div>
+
+    <div class="subsection">Управление контекстом</div>
+    <div class="row"><span class="key">/context</span><span class="desc">Использование + советы по оптимизации</span></div>
+    <div class="row"><span class="key">/compact [фокус]</span><span class="desc">Сжать с фокусом</span></div>
+    <div class="row"><span class="key">Авто-сжатие</span><span class="desc">~95% ёмкости</span></div>
+    <div class="row"><span class="key">1M контекст</span><span class="desc">Opus 4.6 (Max/Team/Ent)</span></div>
+    <div class="row"><span class="key">CLAUDE.md</span><span class="desc">Выживает при сжатии!</span></div>
+
+    <div class="subsection">Мощные приёмы для сессий</div>
+    <div class="row"><span class="key">claude -c</span><span class="desc">Продолжить последний разговор</span></div>
+    <div class="row"><span class="key">claude -r "имя"</span><span class="desc">Возобновить по имени</span></div>
+    <div class="row"><span class="key">/btw вопрос</span><span class="desc">Побочный вопрос, без затрат контекста</span></div>
+
+    <div class="subsection">SDK / Headless</div>
+    <div class="row"><span class="key">claude -p "запрос"</span><span class="desc">Неинтерактивный режим</span></div>
+    <div class="row"><span class="key">--output-format json</span><span class="desc">Структурированный вывод</span></div>
+    <div class="row"><span class="key">--max-budget-usd 5</span><span class="desc">Лимит затрат</span></div>
+    <div class="row"><span class="key">cat file | claude -p</span><span class="desc">Передача через pipe</span></div>
+
+    <div class="subsection">Планирование и удалённый доступ</div>
+    <div class="row"><span class="key">/loop 5m сообщ.</span><span class="desc">Повторяющаяся задача</span></div>
+    <div class="row"><span class="key">/rc</span><span class="desc">Удалённое управление</span></div>
+    <div class="row"><span class="key">--remote</span><span class="desc">Веб-сессия на claude.ai</span></div>
+  </section>
+
+  <!-- ⚙️ Конфигурация и окружение -->
+  <section class="section s-config">
+    <div class="section-title">⚙️ Конфигурация и окружение</div>
+
+    <div class="subsection">Файлы конфигурации</div>
+    <div class="row"><span class="key">~/.claude/settings.json</span><span class="desc">Настройки пользователя</span></div>
+    <div class="row"><span class="key">.claude/settings.json</span><span class="desc">Проект (общий)</span></div>
+    <div class="row"><span class="key">.claude/settings.local.json</span><span class="desc">Только локально</span></div>
+    <div class="row"><span class="key">~/.claude.json</span><span class="desc">OAuth, MCP, состояние</span></div>
+    <div class="row"><span class="key">.mcp.json</span><span class="desc">MCP-серверы проекта</span></div>
+
+    <div class="subsection">Ключевые настройки</div>
+    <div class="row"><span class="key">modelOverrides</span><span class="desc">Привязка выбора модели → ID</span></div>
+    <div class="row"><span class="key">autoMemoryDirectory</span><span class="desc">Своя директория памяти</span></div>
+    <div class="row"><span class="key">worktree.sparsePaths</span><span class="desc">Sparse checkout папок <span class="badge-new">NEW</span></span></div>
+
+    <div class="subsection">Ключевые переменные окружения</div>
+    <div class="row"><span class="key">ANTHROPIC_API_KEY</span><span class="desc"></span></div>
+    <div class="row"><span class="key">ANTHROPIC_MODEL</span><span class="desc"></span></div>
+    <div class="row"><span class="key">CLAUDE_CODE_EFFORT_LEVEL</span><span class="desc">low/med/high</span></div>
+    <div class="row"><span class="key">MAX_THINKING_TOKENS</span><span class="desc">0=выкл</span></div>
+    <div class="row"><span class="key">ANTHROPIC_CUSTOM_MODEL_OPTION</span><span class="desc">Своя запись в /model</span></div>
+    <div class="row"><span class="key">CLAUDE_CODE_PLUGIN_SEED_DIR</span><span class="desc">Директории seed плагинов</span></div>
+    <div class="row"><span class="key">CLAUDECODE</span><span class="desc">Определить CC shell (=1)</span></div>
+    <div class="row"><span class="key">IS_DEMO</span><span class="desc">Демо-режим (скрыть email/org)</span></div>
+  </section>
+
+  <!-- 🔧 Скиллы и агенты -->
+  <section class="section s-skills">
+    <div class="section-title">🔧 Скиллы и агенты</div>
+
+    <div class="subsection">Встроенные скиллы</div>
+    <div class="row"><span class="key">/simplify</span><span class="desc">Код-ревью (3 параллельных агента)</span></div>
+    <div class="row"><span class="key">/batch</span><span class="desc">Массовые изменения (5-30 worktrees)</span></div>
+    <div class="row"><span class="key">/debug [опис.]</span><span class="desc">Отладка по логу</span></div>
+    <div class="row"><span class="key">/loop [интервал]</span><span class="desc">Повторяющаяся задача по расписанию</span></div>
+    <div class="row"><span class="key">/claude-api</span><span class="desc">Загрузить справочник API + SDK</span></div>
+
+    <div class="subsection">Расположение пользовательских скиллов</div>
+    <div class="row"><span class="key">.claude/skills/&lt;name&gt;/</span><span class="desc">Скиллы проекта</span></div>
+    <div class="row"><span class="key">~/.claude/skills/&lt;name&gt;/</span><span class="desc">Личные скиллы</span></div>
+
+    <div class="subsection">Frontmatter скиллов</div>
+    <div class="row"><span class="key">description</span><span class="desc">Триггер автовызова</span></div>
+    <div class="row"><span class="key">allowed-tools</span><span class="desc">Пропуск запросов разрешений</span></div>
+    <div class="row"><span class="key">model</span><span class="desc">Переопределение модели для скилла</span></div>
+    <div class="row"><span class="key">effort</span><span class="desc">Переопределение уровня усилия <span class="badge-new">NEW</span></span></div>
+    <div class="row"><span class="key">context: fork</span><span class="desc">Запуск в субагенте</span></div>
+    <div class="row"><span class="key">$ARGUMENTS</span><span class="desc">Плейсхолдер ввода пользователя</span></div>
+    <div class="row"><span class="key">${CLAUDE_SKILL_DIR}</span><span class="desc">Директория скилла</span></div>
+    <div class="row"><span class="key">!`cmd`</span><span class="desc">Динамическая инъекция контекста</span></div>
+
+    <div class="subsection">Встроенные агенты</div>
+    <div class="row"><span class="key">Explore</span><span class="desc">Быстрый read-only (Haiku)</span></div>
+    <div class="row"><span class="key">Plan</span><span class="desc">Исследование для режима плана</span></div>
+    <div class="row"><span class="key">General</span><span class="desc">Все инструменты, сложные задачи</span></div>
+    <div class="row"><span class="key">Bash</span><span class="desc">Терминал, отдельный контекст</span></div>
+
+    <div class="subsection">Frontmatter агентов</div>
+    <div class="row"><span class="key">permissionMode</span><span class="desc">default/acceptEdits/plan/dontAsk/bypass</span></div>
+    <div class="row"><span class="key">isolation: worktree</span><span class="desc">Запуск в git worktree</span></div>
+    <div class="row"><span class="key">memory: user|project</span><span class="desc">Постоянная память</span></div>
+    <div class="row"><span class="key">background: true</span><span class="desc">Фоновая задача</span></div>
+    <div class="row"><span class="key">maxTurns</span><span class="desc">Лимит агентских ходов</span></div>
+    <div class="row"><span class="key">SendMessage</span><span class="desc">Возобновление агентов (замена resume) <span class="badge-new">NEW</span></span></div>
+  </section>
+
+  <!-- 🖥️ CLI и флаги -->
+  <section class="section s-cli">
+    <div class="section-title">🖥️ CLI и флаги</div>
+
+    <div class="subsection">Основные команды</div>
+    <div class="row"><span class="key">claude</span><span class="desc">Интерактивный режим</span></div>
+    <div class="row"><span class="key">claude "запрос"</span><span class="desc">С промптом</span></div>
+    <div class="row"><span class="key">claude -p "запрос"</span><span class="desc">Headless</span></div>
+    <div class="row"><span class="key">claude -c</span><span class="desc">Продолжить последний</span></div>
+    <div class="row"><span class="key">claude -r "имя"</span><span class="desc">Возобновить</span></div>
+    <div class="row"><span class="key">claude update</span><span class="desc">Обновить</span></div>
+
+    <div class="subsection">Ключевые флаги</div>
+    <div class="row"><span class="key">--model</span><span class="desc">Задать модель</span></div>
+    <div class="row"><span class="key">-w</span><span class="desc">Git worktree</span></div>
+    <div class="row"><span class="key">-n / --name</span><span class="desc">Имя сессии</span></div>
+    <div class="row"><span class="key">--add-dir</span><span class="desc">Добавить директорию</span></div>
+    <div class="row"><span class="key">--agent</span><span class="desc">Использовать агента</span></div>
+    <div class="row"><span class="key">--allowedTools</span><span class="desc">Предварительно одобрить</span></div>
+    <div class="row"><span class="key">--output-format</span><span class="desc">json/stream</span></div>
+    <div class="row"><span class="key">--json-schema</span><span class="desc">Структурированный вывод</span></div>
+    <div class="row"><span class="key">--max-turns</span><span class="desc">Лимит ходов</span></div>
+    <div class="row"><span class="key">--max-budget-usd</span><span class="desc">Лимит затрат</span></div>
+    <div class="row"><span class="key">--console</span><span class="desc">Авторизация через Anthropic Console</span></div>
+    <div class="row"><span class="key">--verbose</span><span class="desc">Подробный вывод</span></div>
+    <div class="row"><span class="key">--bare</span><span class="desc">Минимальный headless (без хуков/LSP) <span class="badge-new">NEW</span></span></div>
+    <div class="row"><span class="key">--channels</span><span class="desc">Ретрансляция разрешений / MCP push <span class="badge-new">NEW</span></span></div>
+    <div class="row"><span class="key">--remote</span><span class="desc">Веб-сессия</span></div>
+    <div class="row"><span class="key">--effort</span><span class="desc">low/med/high/max</span></div>
+    <div class="row"><span class="key">--permission-mode</span><span class="desc">plan/default/…</span></div>
+    <div class="row"><span class="key">--dangerously-skip-permissions</span><span class="desc">Пропустить все запросы ⚠️</span></div>
+    <div class="row"><span class="key">--chrome</span><span class="desc">Chrome</span></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-group">
+    <span class="footer-label">Режимы разрешений:</span>
+    <code>default</code> запросы &middot;
+    <code>acceptEdits</code> авто-принятие правок &middot;
+    <code>plan</code> только чтение &middot;
+    <code>dontAsk</code> запрет если не разрешено &middot;
+    <code>bypassPermissions</code> пропуск всех &middot;
+    CLI: <code>--dangerously-skip-permissions</code>
+  </div>
+  <div class="footer-group">
+    <span class="footer-label">Переменные окружения:</span>
+    <code>ANTHROPIC_API_KEY</code>
+    <code>ANTHROPIC_MODEL</code>
+    <code>CLAUDE_CODE_EFFORT_LEVEL</code> (low/med/high)
+    <code>MAX_THINKING_TOKENS</code> (0=выкл)
+    <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS</code> (по умолч. 32K)
+    <code>CLAUDE_CODE_DISABLE_CRON</code>
+  </div>
+</footer>
+
+<script>
+function setOS(os) {
+  const body = document.body;
+  const btnMac = document.getElementById('btn-mac');
+  const btnWin = document.getElementById('btn-win');
+
+  if (os === 'win') {
+    body.classList.add('os-win');
+    btnWin.className = 'btn-active';
+    btnMac.className = 'btn-inactive';
+  } else {
+    body.classList.remove('os-win');
+    btnMac.className = 'btn-active';
+    btnWin.className = 'btn-inactive';
+  }
+}
+
+// Auto-detect OS
+if (navigator.platform && !navigator.platform.startsWith('Mac')) {
+  setOS('win');
+}
+</script>
+
+</body>
+</html>
